@@ -92,7 +92,8 @@ test('no secret and no health figure in the logs, even in debug', async (t) => {
   await world.gladys.fake.configUpdated({ ...CLIENT, client_secret: 'GOCSPX-another-secret' });
 
   assert.ok(lines.length > 5, 'the debug level writes');
-  const text = lines.join('\n');
+  // The timestamp's digits ("…T15:17:50.421Z") can look like a health figure: strip it.
+  const text = lines.map((line) => line.replace(/^\[[^\]]+\] /, '')).join('\n');
   const tokens = world.google.calls.flatMap((call) => [call.auth, call.body?.refresh_token]);
   const forbidden = [
     CLIENT.client_secret,
